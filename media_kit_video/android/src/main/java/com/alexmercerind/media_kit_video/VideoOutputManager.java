@@ -46,6 +46,17 @@ public class VideoOutputManager {
         }
     }
 
+    // The engine detaches plugins before FlutterJNI. A SurfaceProducer still live
+    // after that posts scheduleFrame on a detached engine and crashes.
+    public void disposeAll() {
+        synchronized (lock) {
+            for (VideoOutput videoOutput : videoOutputs.values()) {
+                videoOutput.dispose();
+            }
+            videoOutputs.clear();
+        }
+    }
+
     public void setSurfaceSize(long handle, int width, int height) {
         synchronized (lock) {
             Log.i(TAG, String.format(Locale.ENGLISH, "com.alexmercerind.media_kit_video.VideoOutputManager.setSurfaceSize: %d %d %d", handle, width, height));
