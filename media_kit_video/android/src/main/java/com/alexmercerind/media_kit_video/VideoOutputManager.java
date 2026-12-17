@@ -46,8 +46,9 @@ public class VideoOutputManager {
         }
     }
 
-    // The engine detaches plugins before FlutterJNI. A SurfaceProducer still live
-    // after that posts scheduleFrame on a detached engine and crashes.
+    // The engine detaches plugins before FlutterJNI. An unreleased ImageReader
+    // producer can still run a pending frame callback that calls scheduleFrame
+    // on the detached engine and crashes.
     public void disposeAll() {
         synchronized (lock) {
             for (VideoOutput videoOutput : videoOutputs.values()) {
